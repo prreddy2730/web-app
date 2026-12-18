@@ -74,9 +74,18 @@ export const calendarApi = {
     const res = await apiClient.post('/api/calendar/token/rotate');
     return res.data?.data || res.data;
   },
-  importExternalIcs: async (icsContent: string): Promise<Array<{ summary: string; start: string; end: string }>> => {
+  importExternalIcs: async (
+    icsContent: string
+  ): Promise<Array<{ summary: string; start: string; end: string; conflict?: string }>> => {
     const res = await apiClient.post('/api/calendar/import-ics', { icsContent });
     return res.data?.data || [];
+  },
+  exportIcsFile: async (tz?: string): Promise<Blob> => {
+    const res = await apiClient.get('/api/calendar/export.ics', {
+      params: tz ? { tz } : undefined,
+      responseType: 'blob',
+    });
+    return res.data;
   },
   createReminder: async (payload: {
     title: string;

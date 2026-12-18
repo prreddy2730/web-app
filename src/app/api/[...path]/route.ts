@@ -61,11 +61,16 @@ async function handleProxy(request: NextRequest, context: { params: Promise<{ pa
       });
     }
     const responseBody = await response.arrayBuffer();
+    const outHeaders: Record<string, string> = {
+      'Content-Type': response.headers.get('Content-Type') || 'application/json',
+    };
+    const disposition = response.headers.get('Content-Disposition');
+    if (disposition) {
+      outHeaders['Content-Disposition'] = disposition;
+    }
     return new NextResponse(responseBody, {
       status: response.status,
-      headers: {
-        'Content-Type': response.headers.get('Content-Type') || 'application/json',
-      },
+      headers: outHeaders,
     });
   } catch (error) {
     console.error('[API Proxy Error Catch-All]', error);

@@ -14,6 +14,10 @@ const PROTECTED_PATHS = [
   '/subscription',
   '/onboarding',
   '/study-together',
+  '/calendar-sync',
+  '/focus',
+  '/mock-exams',
+  '/recommendations',
 ];
 
 // Routes only accessible when NOT authenticated
