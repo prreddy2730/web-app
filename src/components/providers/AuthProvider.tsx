@@ -45,14 +45,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setFirebaseUser(user);
 
       if (user) {
-        try {
-          await setUserProfile(user.uid, {
-            email: user.email,
-            displayName: user.displayName,
-            photoURL: user.photoURL,
-          });
-        } catch (firestoreErr) {
+        void setUserProfile(user.uid, {
+          email: user.email,
+          displayName: user.displayName,
+          photoURL: user.photoURL,
+        }).catch((firestoreErr) => {
           console.warn('[AuthProvider] Firestore sync skipped or failed:', firestoreErr);
+        });
+
+        const path = typeof window !== 'undefined' ? window.location.pathname : '';
+        if (path === '/login') {
+          setLoading(false);
+          return;
         }
 
         let profileLoaded = false;

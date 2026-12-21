@@ -20,7 +20,7 @@ export async function POST(request: Request) {
         headers: { 
           'Firebase-Token': firebaseToken,
         },
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(30000),
       });
 
       if (!res.ok) {
