@@ -50,9 +50,10 @@ function isSessionTokenLive(token: string | undefined): boolean {
 }
 
 export function proxy(request: NextRequest) {
-  if (request.nextUrl.hostname === '127.0.0.1') {
-    const canonical = request.nextUrl.clone();
-    canonical.hostname = 'localhost';
+  const hostHeader = request.headers.get('host') || '';
+  if (request.nextUrl.hostname === '127.0.0.1' || hostHeader.startsWith('127.0.0.1')) {
+    const targetOrigin = `http://${hostHeader ? hostHeader.replace(/^127\.0\.0\.1/, 'localhost') : 'localhost:3000'}`;
+    const canonical = new URL(request.nextUrl.pathname + request.nextUrl.search, targetOrigin);
     return NextResponse.redirect(canonical);
   }
 
