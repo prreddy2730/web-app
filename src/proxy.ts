@@ -50,16 +50,6 @@ function isSessionTokenLive(token: string | undefined): boolean {
 }
 
 export function proxy(request: NextRequest) {
-  const hostHeader = request.headers.get('host') || '';
-  if (request.nextUrl.hostname === '127.0.0.1' || hostHeader.startsWith('127.0.0.1')) {
-    const targetHost = hostHeader ? hostHeader.replace(/^127\.0\.0\.1/, 'localhost') : 'localhost:3000';
-    const targetUrl = `http://${targetHost}${request.nextUrl.pathname}${request.nextUrl.search}`;
-    return new NextResponse(null, {
-      status: 307,
-      headers: { Location: targetUrl },
-    });
-  }
-
   const { pathname } = request.nextUrl;
   const accessToken = request.cookies.get('access_token')?.value;
 

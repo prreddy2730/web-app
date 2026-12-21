@@ -29,6 +29,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { setUser, clearAuth } = useAuthStore();
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname === '127.0.0.1') {
+      window.location.replace(window.location.href.replace('://127.0.0.1', '://localhost'));
+      return;
+    }
     document.cookie = '__session=; path=/; max-age=0';
   }, []);
 
