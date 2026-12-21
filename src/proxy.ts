@@ -50,6 +50,12 @@ function isSessionTokenLive(token: string | undefined): boolean {
 }
 
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.hostname === '127.0.0.1') {
+    const canonical = request.nextUrl.clone();
+    canonical.hostname = 'localhost';
+    return NextResponse.redirect(canonical);
+  }
+
   const { pathname } = request.nextUrl;
   const accessToken = request.cookies.get('access_token')?.value;
 

@@ -61,9 +61,12 @@ export async function POST(req: NextRequest) {
         // Set the backend JWT token as an httpOnly cookie
         const jwtToken = authData.token ?? authData.accessToken;
         if (jwtToken) {
+          const isHttps =
+            req.nextUrl.protocol === 'https:' ||
+            req.headers.get('x-forwarded-proto') === 'https';
           cookieStore.set('access_token', jwtToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: isHttps,
             sameSite: 'lax',
             path: '/',
             maxAge: 60 * 60 * 24, // 24h — matches backend jwt.expiration (86400000ms) and the refresh route

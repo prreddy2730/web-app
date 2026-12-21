@@ -32,9 +32,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Session refresh returned an invalid response.' }, { status: 502 });
       }
 
+      const isHttps =
+        request.headers.get('x-forwarded-proto') === 'https' ||
+        new URL(request.url).protocol === 'https:';
       cookieStore.set('access_token', jwtToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: isHttps,
         sameSite: 'lax',
         path: '/',
         maxAge: 60 * 60 * 24,

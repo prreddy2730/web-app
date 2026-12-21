@@ -26,7 +26,6 @@ export function useFirebaseAuth() {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isMounted, setIsMounted] = useState(false);
   const { setUser, clearAuth } = useAuthStore();
 
   useEffect(() => {
@@ -35,7 +34,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // ── Main auth state listener ─────────────────────────────────────────────
   useEffect(() => {
-    setIsMounted(true);
     let requestId = 0;
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -92,16 +90,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
       } else {
-        try {
-          const profile = await authApi.getMe();
-          if (profile && (profile.id || profile.email)) {
-            if (currentRequestId !== requestId) return;
-            setUser(profile);
-            setLoading(false);
-            return;
+        const path = typeof window !== 'undefined' ? window.location.pathname : '';
+        const isPublicAuthPage = path === '/' || path === '/login';
+        if (!isPublicAuthPage) {
+          try {
+            const profile = await authApi.getMe();
+            if (profile && (profile.id || profile.email)) {
+              if (currentRequestId !== requestId) return;
+              setUser(profile);
+              setLoading(false);
+              return;
+            }
+          } catch {
+            // No active session or unauthenticated
           }
-        } catch {
-          // No active session or unauthenticated
         }
         if (currentRequestId !== requestId) return;
         clearAuth();
@@ -112,18 +114,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => unsubscribe();
   }, [setUser, clearAuth]);
-
-  // Prevent layout shift by showing skeleton or placeholder while loading
-  // Only render once mounted to avoid hydration mismatch
-  if (!isMounted) {
-    return (
-      <AuthContext.Provider value={{ firebaseUser: null, loading: true }}>
-        <div className="min-h-screen bg-background">
-          {children}
-        </div>
-      </AuthContext.Provider>
-    );
-  }
 
   return (
     <AuthContext.Provider value={{ firebaseUser, loading }}>
